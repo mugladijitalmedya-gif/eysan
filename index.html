@@ -467,6 +467,17 @@ body.uiDark #dash .sumcard .sl{padding-right:30px}
  body.uiDark #dash .kpi b{font-size:24px}
  body.uiDark #dash .tabs button{font-size:13px}
 }
+
+#dash .rpSearchW{position:sticky;top:58px;z-index:2}
+#dash .rpSearch{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:#eef2f8;background:rgba(11,15,23,.85);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 14px;outline:none;backdrop-filter:blur(8px)}
+#dash .rpSearch:focus{border-color:rgba(139,123,255,.7);box-shadow:0 0 0 3px rgba(139,123,255,.2)}
+#dash .rpSearch::placeholder{color:#8d98ab}
+#dash .igTop .h3s{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:#8d98ab;margin:6px 2px 8px}
+#dash .igTop .topw{gap:10px;scrollbar-width:none}
+#dash .igTop .topw::-webkit-scrollbar{display:none}
+#dash .igTop .tp{flex:0 0 132px;color:#eef2f8}
+#dash .igTop .tp .im{width:132px;height:132px;border-radius:16px;background:#151b26;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 24px -16px rgba(0,0,0,.9)}
+#dash .igTop .tp:first-child .im{border-color:rgba(255,182,72,.7);box-shadow:0 0 18px -6px rgba(255,182,72,.8)}
 </style>
 <body>
 <header><img src="eysan.jpg" alt=""><div class="who"><h1>Eyşan</h1><p id="status">Çevrimiçi</p></div><select id="voice" aria-label="Ses"><option value="marin">marin</option></select><button id="dashBtn" type="button">📊 Panel</button><button id="menuBtn" type="button" aria-label="Menü">⋯</button>
@@ -860,7 +871,7 @@ $('pinWho').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;try{lo
 showWho();
 
 // Self-update: when a newer version of this page is published, reload into it (never during a call or while typing).
-const BUILD='1795461699427';
+const BUILD='1796064694446';
 async function checkUpdate(){
  try{
   if(conv||pc)return;
@@ -1480,7 +1491,9 @@ async function rpVoiceCtx(){
    +rows.map(r=>'- '+r.ad+' | '+L[r.durum]+' | bu ay '+Math.round(r.harcama)+' TL, '+r.sonuc+' '+r.sonucAdi+(r.sonucBasi?', sonuç başı '+r.sonucBasi.toFixed(2)+' TL':'')+' | bugün '+Math.round(r.bugun)+' TL, '+r.bugunSonuc+' '+r.sonucAdi+' / günlük bütçe '+Math.round(r.butce)+' TL | geçen ay '+Math.round(r.prev)+' TL | '+r.notlar.join(' ').replace(/👍/g,'')).join('\n');
  }catch(e){return '';}
 }
-function rpGroup(t,list){if(!list.length)return '';return '<p class="rpSec">'+dEsc(t)+'</p><div class="rpCards">'+list.map(r=>'<button type="button" class="rpCard rpG" data-rp="'+dEsc(r.id)+'" style="--c:'+RPC[r.durum]+'"><div class="row"><div class="n">'+dEsc(r.ad)+'</div><span class="rpPill">'+RPL[r.durum]+'</span></div>'
+function rpMatch(r){const q=(RP.q||'').trim().toLocaleLowerCase('tr-TR');return !q||r.ad.toLocaleLowerCase('tr-TR').includes(q);}
+function rpSearch(id,val,ph){return '<div class="rpSearchW"><input type="search" class="rpSearch" id="'+id+'" placeholder="'+ph+'" value="'+dEsc(val||'')+'" autocomplete="off"></div>';}
+function rpGroup(t,list){list=list.filter(rpMatch);if(!list.length)return '';return '<p class="rpSec">'+dEsc(t)+'</p><div class="rpCards">'+list.map(r=>'<button type="button" class="rpCard rpG" data-rp="'+dEsc(r.id)+'" style="--c:'+RPC[r.durum]+'"><div class="row"><div class="n">'+dEsc(r.ad)+'</div><span class="rpPill">'+RPL[r.durum]+'</span></div>'
      +'<div class="big">'+rpN(r.sonuc)+'<small>'+r.sonucAdi+'</small></div><div class="spark">'+rpSpark(r.id,RPC[r.durum])+'</div>'
      +'<div class="rpMut">'+rpTl(r.harcama)+' harcandı · sonuç başı '+rpTl(r.sonucBasi)+'</div><div class="why">'+dEsc(r.durum==='yesil'?'Her şey yolunda':r.notlar[0])+'</div></button>').join('')+'</div>';}
 function rpActs(){return '<div class="rpAct"><button type="button" class="rpBtn" id="rpSay">🔊 Durumu oku</button><button type="button" class="rpBtn" id="rpTalk">🎙️ Eyşan\'la konuş</button></div>';}
@@ -1499,6 +1512,7 @@ function rpRender(){
    +'<p class="rpTop">'+(k||s?'Bugün '+k+' işletmeye bakman lazım, '+s+' işletmeyi izle. Gerisi yolunda.':'Bugün her şey yolunda.')+'</p>'+rpActs()
    +'<div class="rpRings"><div class="rpRing rpG">'+rpRing([{v:y,c:'var(--rp-ok)'},{v:s,c:'var(--rp-warn)'},{v:k,c:'var(--rp-bad)'}],rows.length,String(y),rows.length+' işletmeden')+'<div class="t">Yolunda giden işletme</div><div class="s">yeşil · sarı: izle · kırmızı: bak</div></div>'
    +'<div class="rpRing rpG">'+rpRing([{v:ku||0,c:rpUse(ku)}],100,ku==null?'—':'%'+ku,rpTl(bt)+' / '+rpTl(bb))+'<div class="t">Bugünkü bütçe kullanımı</div><div class="s">Bugün harcanan / günlük bütçelerin toplamı</div></div></div>'
+   +rpSearch('rpQ',RP.q,'🔍 İşletme ara…')+(RP.q&&!rows.some(rpMatch)?'<p class="rpMut">"'+dEsc(RP.q)+'" ile eşleşen işletme yok.</p>':'')
    +rpGroup('İşletmeler · dokun, detay açılsın',rows.filter(r=>!r.emel))+rpGroup('⭐ Emel Hazır',rows.filter(r=>r.emel));
  }else{
   const r=cur;
@@ -1514,6 +1528,7 @@ function rpRender(){
  }
  box.innerHTML=h+'</div>';
  box.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{RP.sel=b.dataset.rp;rpRender();box.scrollIntoView({block:'start'});});
+ const qi=$('rpQ');if(qi){qi.oninput=()=>{RP.q=qi.value;RP.qf=qi.selectionStart;rpRender();};if(RP.qf!=null){qi.focus();try{qi.setSelectionRange(RP.qf,RP.qf);}catch(e){}RP.qf=null;}}
  const sb=$('rpSay');if(sb)sb.onclick=()=>rpSay(rpSayText(rows,cur),sb);
  const tb=$('rpTalk');if(tb)tb.onclick=()=>{try{speechSynthesis.cancel();}catch(e){}dashShow(false);};
  const bk=$('rpBack');if(bk)bk.onclick=()=>{RP.sel=null;rpRender();box.scrollIntoView({block:'start'});};
@@ -1590,6 +1605,7 @@ async function igRefresh(){
  }catch(e){IGP.refMsg='Yenilenemedi: '+String(e.message||e).slice(0,80);}
  IGP.ref=false;igRender();
 }
+function igMatch(r){const q=(IGP.q||'').trim().toLocaleLowerCase('tr-TR');return !q||r.ad.toLocaleLowerCase('tr-TR').includes(q)||String(r.user||'').toLowerCase().includes(q);}
 function igRender(){
  let box=$('dIg');
  if(!box){const anchor=$('dBiz');if(!anchor)return;anchor.insertAdjacentHTML('beforebegin','<div class="dcard rpCardBox" id="dIg"></div>');box=$('dIg');if(DZ.tab===2)box.classList.add('show');}
@@ -1607,8 +1623,10 @@ function igRender(){
    +'<p class="rpTop">'+(k?k+' işletmede 7 günden uzun süredir paylaşım yok'+(s?', '+s+' işletme yavaşladı':'')+'.':s?s+' işletmede paylaşım yavaşladı.':'Tüm işletmeler düzenli paylaşıyor.')+(gd?' Son '+gd+' günde toplam '+(gain>=0?'+':'−')+rpN(Math.abs(gain))+' takipçi.':'')+'</p>'
    +'<div class="rpRings"><div class="rpRing rpG">'+rpRing([{v:y,c:'var(--rp-ok)'},{v:s,c:'var(--rp-warn)'},{v:k,c:'var(--rp-bad)'}],rows.length,String(y),rows.length+' işletmeden')+'<div class="t">Düzenli paylaşan işletme</div><div class="s">yeşil: 3 gün içinde · sarı: 4–7 gün · kırmızı: 7+ gün</div></div>'
    +'<div class="rpRing rpG">'+rpRing([{v:pp||0,c:'var(--rp-acc)'}],100,pp==null?'—':'%'+pp,pd+' / '+pt+' paylaşım')+'<div class="t">Bu ayın içerik planı</div><div class="s">Planlanan paylaşımların ne kadarı yapıldı</div></div></div>'
+   +(typeof dTopHtml==='function'&&DZ.data?'<div class="igTop">'+dTopHtml(DZ.data)+'</div>':'')
+   +rpSearch('igQ',IGP.q,'🔍 İşletme ara…')+(IGP.q&&!rows.some(igMatch)?'<p class="rpMut">"'+dEsc(IGP.q)+'" ile eşleşen işletme yok.</p>':'')
    +'<p class="rpSec">İşletmeler · dokun, detay açılsın · toplam '+rpN(tot)+' takipçi</p><div class="rpCards">'
-   +rows.map(r=>'<button type="button" class="rpCard rpG" data-ig="'+dEsc(r.id)+'" style="--c:'+RPC[r.durum]+'"><div class="row"><div class="n">'+(r.pic&&/^https:\/\//.test(r.pic)?'<img class="igAv" src="'+dEsc(r.pic)+'" alt="" loading="lazy">':'')+dEsc(r.ad)+'</div><span class="rpPill">'+({kirmizi:'Durgun',sari:'Yavaş',yesil:'Aktif'})[r.durum]+'</span></div>'
+   +rows.filter(igMatch).map(r=>'<button type="button" class="rpCard rpG" data-ig="'+dEsc(r.id)+'" style="--c:'+RPC[r.durum]+'"><div class="row"><div class="n">'+(r.pic&&/^https:\/\//.test(r.pic)?'<img class="igAv" src="'+dEsc(r.pic)+'" alt="" loading="lazy">':'')+dEsc(r.ad)+'</div><span class="rpPill">'+({kirmizi:'Durgun',sari:'Yavaş',yesil:'Aktif'})[r.durum]+'</span></div>'
      +'<div class="big">'+rpN(r.f)+'<small>takipçi</small></div><div class="spark">'+igSpark(r.id,RPC[r.durum])+'</div>'
      +'<div class="rpMut">'+igGrowthTxt(r.g)+'</div><div class="why">Son paylaşım '+igAgo(r.last)+' · 30 günde '+r.p30+' paylaşım</div></button>').join('')+'</div>';
  }else{
@@ -1628,6 +1646,7 @@ function igRender(){
  }
  box.innerHTML=h+'</div>';
  box.querySelectorAll('[data-ig]').forEach(b=>b.onclick=()=>{IGP.sel=b.dataset.ig;igRender();box.scrollIntoView({block:'start'});});
+ const qi=$('igQ');if(qi){qi.oninput=()=>{IGP.q=qi.value;IGP.qf=qi.selectionStart;igRender();};if(IGP.qf!=null){qi.focus();try{qi.setSelectionRange(IGP.qf,IGP.qf);}catch(e){}IGP.qf=null;}}
  const rb=$('igRef');if(rb)rb.onclick=igRefresh;
  const bk=$('igBack');if(bk)bk.onclick=()=>{IGP.sel=null;igRender();box.scrollIntoView({block:'start'});};
  const ch=box.querySelector('.rpChart'),tip=box.querySelector('.rpTip');
@@ -1674,6 +1693,18 @@ const _renderDashUI=renderDash;renderDash=function(){_renderDashUI.apply(this,ar
 const _dTabUI=dTab;dTab=function(i){_dTabUI(i);uiDesk();};
 document.body.classList.add('uiDark');
 if(DZ.data)uiEnhance();
+
+// 🔄 Tazelik: uygulamaya geri dönünce veriyi hemen yenile; Instagram geçmişi ve haftalık karne de bayatlamasın; "Son güncelleme" saati göster.
+const FR={igAt:0,awAt:Date.now()};
+function frStamp(){const p=$('dDate');if(!p||!DZ.at)return;let s=p.querySelector('.frAt');if(!s){p.insertAdjacentHTML('beforeend','<span class="frAt"></span>');s=p.querySelector('.frAt');}s.textContent=' · güncellendi '+new Date(DZ.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});}
+function frSide(){
+ if(typeof IGP!=='undefined'&&IGP.hist&&Date.now()-FR.igAt>30*60e3&&!IGP.loading){FR.igAt=Date.now();IGP.hist=null;IGP.media={};if(typeof igRender==='function')igRender();}
+ if(typeof AW!=='undefined'&&Date.now()-FR.awAt>30*60e3&&!AW.loading){FR.awAt=Date.now();if(typeof loadAdsWeek==='function')loadAdsWeek(true);}
+}
+const _renderDashFR=renderDash;renderDash=function(){_renderDashFR.apply(this,arguments);frStamp();frSide();};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('dashOn')&&Date.now()-(DZ.at||0)>60e3)loadDash();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&document.body.classList.contains('dashOn'))loadDash();});
+if(DZ.data){FR.igAt=Date.now();frStamp();}
 </script>
 </body>
 </html>
